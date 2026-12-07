@@ -53,3 +53,20 @@ export function groundedDailyPattern(context: Record<string, unknown>): string |
     ? `${label} scored ${resolution.score}; ${latest.nights} comparable nights ranged from ${latest.min_score} to ${latest.max_score}.`
     : `${label} scored ${resolution.score}; one comparable night cannot establish a trend.`;
 }
+
+// Everything the person wrote in this context: the only valid source for a stated cause.
+export function userReportedText(context: Record<string, unknown>): string {
+  const texts: string[] = [];
+  const reports = Array.isArray(context.recent_user_reports) ? context.recent_user_reports : [];
+  for (const report of reports as Array<Record<string, unknown>>) {
+    if (report?.role === 'user' && typeof report.content === 'string') texts.push(report.content);
+  }
+  const checkins = Array.isArray(context.subjective_checkins) ? context.subjective_checkins : [];
+  for (const checkin of checkins as Array<Record<string, unknown>>) {
+    for (const value of Object.values(checkin ?? {})) {
+      if (typeof value === 'string') texts.push(value);
+      else if (Array.isArray(value)) texts.push(...value.filter((v): v is string => typeof v === 'string'));
+    }
+  }
+  return texts.join('\n');
+}

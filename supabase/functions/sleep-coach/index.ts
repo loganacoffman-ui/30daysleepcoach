@@ -1,4 +1,4 @@
-import { buildDailyCoachingMessage, groundedDailyPattern } from '../_shared/dailyCoachingContext.ts';
+import { buildDailyCoachingMessage, groundedDailyPattern, userReportedText } from '../_shared/dailyCoachingContext.ts';
 import { ADAPTIVE_DAILY_SYSTEM_PROMPT } from '../_shared/dailyCoachingPrompt.ts';
 import { GREETING_VERSION, GREETING_GUIDANCE, greetingReports, validateGreeting } from '../_shared/greeting.ts';
 import { PERSONALIZATION_GUIDANCE, loadRecentUserReports, formatPersonalizationMemories, formatCurrentCoachContext } from '../_shared/personalization.ts';
@@ -44,7 +44,7 @@ import {
   startAnthropicSpan,
   tracedAnthropic,
 } from "../_shared/tracing.ts";
-import { parseDailyDecision, boundedDailyAction, DAILY_DECISION_GENERATION, DAILY_DECISION_TOOL, dailyDecisionToolChoice, dailyDecisionOutput } from "../_shared/dailyDecision.ts";
+import { validateDailyDecision, dailyDecisionRetryMessage, boundedDailyAction, DAILY_DECISION_GENERATION, DAILY_DECISION_TOOL, dailyDecisionToolChoice, dailyDecisionOutput } from "../_shared/dailyDecision.ts";
 import { interpretCheckinReply } from "../_shared/checkinReply.ts";
 import { parseCheckinReplyRequest } from "../_shared/checkinReplyContract.ts";
 
@@ -1573,14 +1573,16 @@ Deno.serve(async (req: Request) => {
         buildMemoryQuery(memoryMode, messages, sleepData, dailyContext),
       );
       const userMessage = buildDailyCoachingMessage(dailyContext, currentCommitment);
-      const generateDaily = () => callAnthropicText(ADAPTIVE_DAILY_SYSTEM_PROMPT, userMessage, memories, 1000, undefined, true);
-      const parseDaily = (text: string | null) => parseDailyDecision(text, currentCommitment);
-      let rawText = await generateDaily();
-      let sections = parseDaily(rawText);
-      if (!sections) {
-        rawText = await generateDaily();
-        sections = parseDaily(rawText);
+      const generateDaily = (message: string) => callAnthropicText(ADAPTIVE_DAILY_SYSTEM_PROMPT, message, memories, 1000, undefined, true);
+      const decisionOptions = { publishedPattern: groundedDailyPattern(dailyContext), userText: userReportedText(dailyContext) };
+      let rawText = await generateDaily(userMessage);
+      let checked = validateDailyDecision(rawText, currentCommitment, decisionOptions);
+      if (!checked.ok) {
+        console.warn("Daily decision rejected, retrying with feedback:", checked.problem);
+        rawText = await generateDaily(dailyDecisionRetryMessage(userMessage, checked.problem));
+        checked = validateDailyDecision(rawText, currentCommitment, decisionOptions);
       }
+      const sections = checked.ok ? checked.value : null;
 
       if (!sections) {
         return new Response(JSON.stringify({ status: "generation_failed" }), {
