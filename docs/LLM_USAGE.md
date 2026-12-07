@@ -35,7 +35,7 @@ Streaming usage is observed through an independent stream branch registered with
 
 `usage_status` is `complete`, `partial`, or `unavailable`, independent of the application result. A fully metered response still incurs cost if later validation, tool handling, or saving the reply fails. Serving an existing app cache entry makes no Claude call and creates no event. Provider prompt-cache usage, in contrast, is billable and recorded.
 
-**NULL cost means unknown, not free.** Interrupted requests retain observed counts but do not get a complete cost. Unknown models, unsupported pricing modes/server tools, and nonzero cache writes without a reliable TTL breakdown also remain unpriced. Raw usage is retained for later reconciliation. Reported USD is a list-price inference estimate, not an invoice: taxes, credits, negotiated adjustments, Mem0, ElevenLabs, and Supabase costs are outside its scope.
+**NULL cost means unknown, not free.** Interrupted requests retain observed counts but do not get a complete cost. Unknown models, unsupported pricing modes/server tools, and nonzero cache writes without a reliable TTL breakdown also remain unpriced. Raw usage is retained for later reconciliation. Reported USD is a list-price inference estimate, not an invoice: taxes, credits, negotiated adjustments, Mem0 and Supabase costs are outside its scope.
 
 ## Queries
 
