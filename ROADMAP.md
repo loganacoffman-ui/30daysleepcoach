@@ -7,7 +7,7 @@ Living operating doc for the product and engineering priorities. Check this at t
 - **Mobile is the main product.** The Expo / React Native app in `mobile/` is being prepared for the App Store, with an Android preview build. Tabs: Coach, Progress, Settings.
 - **Wearable data syncs automatically.** iOS reads Apple Health (HealthKit), Android reads Health Connect, and Oura connects through OAuth on both. Sleep from every source is normalized into `sleep_nights`.
 - **The web app follows mobile.** `index.html` (~3,900 lines) keeps Tonight / Progress / Coach and was trimmed on November 30, 2026 to match iOS.
-- **Voice is gone.** Voice check-in, text-to-speech and the ElevenLabs integration were removed from both clients and the privacy policy. The check-in is tap and text. The unused `elevenlabs-transcribe` and `elevenlabs-tts` Edge Functions are still deployed and are being retired.
+- **Voice is gone.** Voice check-in, text-to-speech and the ElevenLabs integration were removed from both clients and the privacy policy. The check-in is tap and text. The `elevenlabs-transcribe` and `elevenlabs-tts` Edge Functions are retired to stubs that return HTTP 410 for older clients.
 - **Coaching backend.** `sleep-coach` runs check-in replies, daily coaching, weekly experiments and chat, with Mem0 long-term memory and a ConfigCat flag for Sonnet 5.5.
 
 Sections below that predate this are kept as strategy history; where they say to defer the mobile app, wearable sync or to build around voice, this section wins.
@@ -378,7 +378,7 @@ Software should not become:
 
 1. Ship the iOS app to the App Store (see `mobile/APP_STORE_READINESS.md`).
 2. Finish the Android preview with Health Connect and optional push reminders.
-3. Retire the unused ElevenLabs voice Edge Functions and their secret.
+3. Remove the `ELEVENLABS_API_KEY` secret from Supabase once the 410 stubs are deployed.
 4. Keep the daily ritual tap-first and reliable: check in, receive one behavior, commit to tonight.
 5. Keep wearable data in the background as auto-fill and context, not the hero surface.
 6. Improve coaching quality with evals before shipping adaptive coaching.

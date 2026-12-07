@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Web app** (`index.html` at the repo root): a single-file app with no build step, auto-deployed by Netlify. It has been trimmed to match the iOS app.
 - **Backend** (`supabase/`): Postgres migrations, Auth, and Deno Edge Functions.
 
-Voice check-in and text-to-speech have been removed from both clients. The `elevenlabs-transcribe` and `elevenlabs-tts` Edge Functions are still in the repo but nothing calls them; they are being retired.
+Voice check-in and text-to-speech have been removed from both clients. The `elevenlabs-transcribe` and `elevenlabs-tts` Edge Functions remain only as stubs that return HTTP 410 for older clients; they never contact ElevenLabs.
 
 ## Repository Layout
 
@@ -82,7 +82,7 @@ Web config is hardcoded near the top of the `<script>` block in `index.html`: `S
 | `send-push-notifications` | Scheduled check-in reminders via Expo push |
 | `delete-account` | Account deletion, including long-term coaching memory |
 | `admin-test-users` | Backs the admin test-user page |
-| `elevenlabs-transcribe`, `elevenlabs-tts` | Legacy voice endpoints, unused, being retired |
+| `elevenlabs-transcribe`, `elevenlabs-tts` | Retired voice endpoints; return HTTP 410 only |
 
 **Edge Function secrets**
 
@@ -94,7 +94,6 @@ Web config is hardcoded near the top of the `<script>` block in `index.html`: `S
 - `OURA_CLIENT_ID`, `OURA_CLIENT_SECRET`, `OURA_REDIRECT_URI`: Oura OAuth (see `OURA_OAUTH_SETUP.md`).
 - `EXPO_ACCESS_TOKEN`, `PUSH_CRON_SECRET`: `send-push-notifications`.
 - `TEST_USER_EMAIL_DOMAIN`: `admin-test-users`.
-- `ELEVENLABS_API_KEY`: only needed by the legacy voice functions while they remain deployed.
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`: auto-injected by Supabase.
 
 Set secrets with `supabase secrets set NAME=value`.
