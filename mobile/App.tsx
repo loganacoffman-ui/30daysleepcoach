@@ -27,6 +27,8 @@ import {
   shouldClearPersistedSession,
 } from './auth/sessionPolicy';
 import { screenCache } from './cache/screenCache';
+import { AiConsentScreen } from './consent/AiConsentScreen';
+import { aiConsentRecord, AI_CONSENT_METADATA_KEY, hasAiConsent } from './consent/aiConsent';
 import { colors } from './design/theme';
 import { clearDailyCheckInReminder } from './notifications';
 import { Onboarding } from './Onboarding';
@@ -487,6 +489,16 @@ function AppContent() {
     setProfile(nextProfile);
   }, [session]);
 
+  const acceptAiConsent = useCallback(async () => {
+    const { data, error } = await supabase.auth.updateUser({
+      data: { [AI_CONSENT_METADATA_KEY]: aiConsentRecord() },
+    });
+    if (error) {
+      throw error;
+    }
+    setSession(current => (current && data.user ? { ...current, user: data.user } : current));
+  }, []);
+
   if (initializing) {
     return (
       <View style={styles.loadingContainer}>
@@ -515,6 +527,10 @@ function AppContent() {
           session={session}
         />
       );
+    }
+
+    if (!hasAiConsent(session.user)) {
+      return <AiConsentScreen key={session.user.id} onAccept={acceptAiConsent} onDecline={() => void signOut()} />;
     }
 
     return (

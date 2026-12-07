@@ -43,9 +43,30 @@ Confirm the final production build and vendor configuration before submitting th
 - Health & fitness: sleep stages and normalized sleep metrics imported with permission from Apple Health, app-derived Sleep Coach scores, Oura sleep/recovery data, stress, energy, mood, and related check-in information.
 - User content: journal notes and coaching messages.
 - Identifiers: Supabase user ID and provider authentication identifiers.
-- Diagnostics: limited server/device diagnostic and security information needed to operate the service.
+- Identifiers: Expo push token for the device when daily reminders are turned on.
+- Usage data and diagnostics: Expo Insights (`expo-insights`) sends an app-launch event with a random per-install ID (EAS client ID), app version, platform, and OS version; limited server diagnostic and security information needed to operate the service.
+- Third parties that receive data: Supabase (auth, database, functions), Anthropic (AI coaching), Mem0 (coaching memory), Oura (when connected), Expo (push delivery and Insights), ConfigCat (feature flags, receives the Supabase user ID).
 - Tracking: no cross-app or cross-company advertising tracking is intended.
 - Advertising: health and wellness data is not used for advertising.
+
+## AI data-sharing consent (guideline 5.1.2(i))
+
+After onboarding, the app shows a one-time "How your coach works" screen before any coaching request. It names Anthropic and Mem0, lists the data shared, links the privacy policy, and offers **Agree and continue** or **Not now, sign out**. Agreement is stored in the Supabase user's metadata as `ai_data_sharing_consent` (`version`, `accepted_at`) so it follows the account across devices. Bump `AI_CONSENT_VERSION` in `consent/aiConsent.ts` when providers or shared data change, to ask everyone again. The server does not enforce it yet, because the web app has no consent screen.
+
+## App Review notes (paste into App Store Connect)
+
+- Demo account: create a dedicated email/password account with several days of check-ins, and enter it under App Review Information. Sign-in is required to use the app.
+- Apple Health is optional and read-only (sleep stages). The app never writes to Health.
+- AI coaching uses Anthropic and Mem0. The app asks for explicit permission on first launch after onboarding (guideline 5.1.2(i)).
+- Account deletion: Settings tab, Delete account. It permanently deletes the account and associated data, including coaching memory.
+- The app provides educational wellness coaching and is not a medical device.
+
+## Launch assets
+
+- [x] Launch screen uses the moon logo on the icon's background (`#020919`) through `expo-splash-screen`.
+- [x] App-level privacy manifest (`ios.privacyManifests`) declares required-reason API use and no tracking.
+- [ ] Screenshots for 6.9" iPhone (required), and support URL `https://30daysleepcoach.com/support.html` set in App Store Connect.
+- [ ] Age rating questionnaire completed.
 
 ## Pre-activation checks
 
@@ -80,6 +101,8 @@ Record the device model, iOS version, app version, build number, tester, date, a
 - [ ] Apple Health-derived values are labeled “Sleep Coach score” and never represented as Apple Sleep Score.
 - [ ] Disabling Apple Health removes imported `sleep_nights` rows without changing Health app data.
 - [ ] Offline and server-error states remain readable and recoverable.
+- [ ] AI consent screen appears once after onboarding, Not now signs out, and agreeing persists after reinstall on the same account.
+- [ ] Launch screen shows the moon logo with no white flash.
 - [ ] Internal TestFlight tester can install and launch the processed build.
 
 ## TestFlight commands

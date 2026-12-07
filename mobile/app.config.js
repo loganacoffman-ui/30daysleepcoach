@@ -43,6 +43,30 @@ module.exports = {
       config: {
         usesNonExemptEncryption: false,
       },
+      // App-level privacy manifest. Third-party pods ship their own; this covers
+      // the required-reason APIs that React Native and Expo modules use from the app target.
+      privacyManifests: {
+        NSPrivacyTracking: false,
+        NSPrivacyTrackingDomains: [],
+        NSPrivacyAccessedAPITypes: [
+          {
+            NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
+            NSPrivacyAccessedAPITypeReasons: ['CA92.1'],
+          },
+          {
+            NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryFileTimestamp',
+            NSPrivacyAccessedAPITypeReasons: ['C617.1'],
+          },
+          {
+            NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategorySystemBootTime',
+            NSPrivacyAccessedAPITypeReasons: ['35F9.1'],
+          },
+          {
+            NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryDiskSpace',
+            NSPrivacyAccessedAPITypeReasons: ['E174.1'],
+          },
+        ],
+      },
     },
     android: {
       package: variant.androidPackage,
@@ -73,13 +97,23 @@ module.exports = {
       'react-native-health-connect',
       'expo-apple-authentication',
       [
+        'expo-splash-screen',
+        {
+          image: './assets/splash-icon.png',
+          imageWidth: 200,
+          resizeMode: 'contain',
+          // Matches the app icon's background so the moon sits on a seamless field.
+          backgroundColor: '#020919',
+        },
+      ],
+      [
         '@kingstinct/react-native-healthkit',
         {
           background: false,
           NSHealthShareUsageDescription:
             '30 Day Sleep Coach reads your sleep stages to calculate your Sleep Coach score and personalize coaching.',
           NSHealthUpdateUsageDescription:
-            '30 Day Sleep Coach does not currently write health data. This permission description is included because the Apple Health integration supports HealthKit APIs that may save health data.',
+            '30 Day Sleep Coach only reads sleep data from Apple Health and does not save any data to it.',
         },
       ],
       [
