@@ -1,6 +1,16 @@
 # 30 Day Sleep Coach Roadmap
 
-Living operating doc for the product and engineering priorities. Check this at the start of each Codex session and update it at the end when priorities or facts change.
+Living operating doc for the product and engineering priorities. Check this at the start of each coding session and update it at the end when priorities or facts change.
+
+## Current State (December 2026)
+
+- **Mobile is the main product.** The Expo / React Native app in `mobile/` is being prepared for the App Store, with an Android preview build. Tabs: Coach, Progress, Settings.
+- **Wearable data syncs automatically.** iOS reads Apple Health (HealthKit), Android reads Health Connect, and Oura connects through OAuth on both. Sleep from every source is normalized into `sleep_nights`.
+- **The web app follows mobile.** `index.html` (~3,900 lines) keeps Tonight / Progress / Coach and was trimmed on November 30, 2026 to match iOS.
+- **Voice is gone.** Voice check-in, text-to-speech and the ElevenLabs integration were removed from both clients and the privacy policy. The check-in is tap and text. The `elevenlabs-transcribe` and `elevenlabs-tts` Edge Functions are retired to stubs that return HTTP 410 for older clients.
+- **Coaching backend.** `sleep-coach` runs check-in replies, daily coaching, weekly experiments and chat, with Mem0 long-term memory and a ConfigCat flag for Sonnet 5.5.
+
+Sections below that predate this are kept as strategy history; where they say to defer the mobile app, wearable sync or to build around voice, this section wins.
 
 ## Strategic Shift
 
@@ -79,9 +89,9 @@ Do not promise:
 
 ## Product Flow
 
-### Step 1 - Voice-Led Intake
+### Step 1 - Guided Intake
 
-Replace the feeling of a form-heavy app with a voice-powered concierge intake.
+Replace the feeling of a form-heavy app with a short, conversational concierge intake. (The mobile onboarding quiz now covers the first version of this.)
 
 The first version can be a guided intake that captures:
 
@@ -116,13 +126,13 @@ Possible sources:
 - Diet notes.
 - Current sleep, morning, and evening routine.
 
-Early version can be manual. Do not prioritize API integrations until the concierge workflow proves demand.
+Early version can be manual. Apple Health, Health Connect and Oura now sync automatically in the mobile app; other sources stay manual uploads.
 
 ### Step 3 - 7-Day Recovery Baseline
 
 The first software milestone should establish a user's baseline over 7 days.
 
-Oura should automatically populate the objective layer:
+Connected wearables (Apple Health, Health Connect or Oura) automatically populate the objective layer:
 
 - Sleep score.
 - HRV.
@@ -131,7 +141,7 @@ Oura should automatically populate the objective layer:
 - Readiness or recovery score.
 - Stress and recovery minutes.
 
-The user should add the subjective layer with a voice-powered or tap-first daily check-in.
+The user should add the subjective layer with a tap-first daily check-in, with free text for anything else.
 
 Daily check-in target: 30 seconds.
 
@@ -252,7 +262,7 @@ Goal: validate that people will pay for a done-for-you recovery diagnostic befor
 Build:
 
 - Landing page copy for the Recovery Audit.
-- Voice-led intake or intake script.
+- Guided intake or intake script.
 - Data upload checklist.
 - Recovery Baseline Report template.
 - Lightweight check-in form.
@@ -262,9 +272,7 @@ Build:
 
 Do not build yet:
 
-- Full mobile app.
 - Complex AI agent.
-- Full wearable sync.
 - Automated food logging.
 - Continuous optimization engine.
 - Generic habit library.
@@ -311,7 +319,7 @@ Validation questions:
 - What data are they willing to provide?
 - What feels too burdensome?
 - Which report insights feel most valuable?
-- Do they prefer async report, live call, voice concierge, or a mix?
+- Do they prefer async report, live call, in-app chat, or a mix?
 - Does the audit produce behavior change?
 - Would they refer a friend?
 - Would they buy ongoing support?
@@ -323,7 +331,7 @@ After 10-20 audits, identify repeated patterns.
 Productizable components:
 
 - Intake scoring.
-- Voice transcript summarization.
+- Check-in and chat summarization.
 - Archetype classification.
 - Data upload parser.
 - Report generator.
@@ -350,7 +358,7 @@ Only build heavier software after manual validation.
 Software should automate:
 
 - Intake collection.
-- Voice capture and summarization.
+- Check-in capture and summarization.
 - Data upload.
 - Lightweight check-ins.
 - Report generation.
@@ -368,18 +376,17 @@ Software should not become:
 
 ## Immediate Next Steps
 
-1. Reframe the logged-in app around Tonight / Progress / Coach instead of dashboard tabs.
-2. Make Tonight the primary daily ritual: check in, receive one behavior, commit to tonight.
-3. Move Oura data into the background as auto-fill and context, not the hero surface.
-4. De-emphasize Oura stress dashboards, complex factor correlations, line charts, and weekly averages.
-5. Redesign the Daily Log into a 30-second check-in that feeds the coaching protocol.
-6. Create a "Tonight's Sleep Plan" state with one behavior, why it matters, how to do it, and bedtime/wake-time targets.
-7. Create Progress as a simple protocol progress view: rolling 7-day baseline plus recent check-ins.
-8. Create Coach as the explanation/recommendation layer, not a generic data-analysis tab.
-9. Keep voice input central, but preserve tap/text fallback so the daily ritual stays reliable.
-10. Add a repeatable smoke test for Tonight, Progress, Coach, Oura auto-fill, save, and mobile.
-11. Run the full process on Logan.
-12. Recruit 5 beta users once the daily loop feels calm and reliable.
+1. Ship the iOS app to the App Store (see `mobile/APP_STORE_READINESS.md`).
+2. Finish the Android preview with Health Connect and optional push reminders.
+3. Remove the `ELEVENLABS_API_KEY` secret from Supabase once the 410 stubs are deployed.
+4. Keep the daily ritual tap-first and reliable: check in, receive one behavior, commit to tonight.
+5. Keep wearable data in the background as auto-fill and context, not the hero surface.
+6. Improve coaching quality with evals before shipping adaptive coaching.
+7. Add a repeatable smoke test for check-in, coaching, Progress, Apple Health / Health Connect / Oura sync, and push reminders.
+8. Run the full process on Logan.
+9. Recruit 5 beta users once the daily loop feels calm and reliable.
+
+Done since the previous version of this list: Tonight / Progress / Coach reframe, Tonight as the daily ritual, Oura moved to auto-fill, 30-second check-in, Coach as the recommendation layer, and the native mobile app.
 
 ## Current App Work
 
@@ -393,25 +400,30 @@ The existing app remains useful as a prototype and infrastructure layer, but it 
 - Existing account signup UX still needs cleanup.
 - Apple OAuth is lower priority than validating the guided sleep-behavior loop.
 
-### Existing Tracking App
+### Mobile App
 
-- Manual sleep logging is implemented.
-- Daily Log needs to become the 7-day baseline check-in, not a manual wearable entry form.
-- History and Insights views are implemented.
-- AI coach and daily briefing UI exist.
-- Oura Stress tab UI exists.
-- Oura data can be fetched, but it is not yet auto-populating the Daily Log baseline workflow.
-- Coach empty state now clarifies that it uses 7 recent entries from the last 14 days.
-- First design pass moved the product hierarchy toward Tonight / Progress / Coach.
-- Oura stress dashboards and complex factor-analysis surfaces should stay de-emphasized until the behavior-change loop is proven.
+- Expo SDK 57 / React Native app with onboarding quiz, daily check-in with multiple sleep factors, coach chat, Progress, and Settings.
+- Apple Health (iOS), Health Connect (Android) and Oura integrations feed a shared daily sleep contract.
+- Sign in with Apple and Google; account deletion; optional push reminders via Expo.
+- ConfigCat feature flags and Expo Insights.
+- Canonical data model in `docs/MOBILE_DATA_MODEL.md` (`sleep_profiles`, `daily_checkins`, `sleep_nights`, `behavior_commitments`, `coach_recommendations`, `coach_profile_summaries`).
+
+### Web App
+
+- Tonight / Progress / Coach in a single `index.html`, trimmed to match iOS; voice removed.
+- Tonight check-in auto-fills from Oura; Progress shows the 7-day baseline.
+- Still writes the legacy `entries` table rather than the mobile tables.
+- Oura stress view remains but is de-emphasized.
 
 ### Engineering Priorities
 
 - Keep generated Supabase temp metadata out of git.
-- Add local run and deployment notes.
-- Add a repeatable smoke-test checklist for onboarding, logging, Google OAuth, email signup, Oura, AI coach, and mobile.
-- Consider splitting `index.html` into CSS and JavaScript files by concern after the product direction stabilizes.
-- Version Supabase Edge Function source code in the repo if deployed function code only exists in the Supabase dashboard.
+- Add a repeatable smoke-test checklist for onboarding, check-in, Google/Apple sign-in, email signup, wearable sync, AI coach, and push.
+- Consider splitting `index.html` into CSS and JavaScript files by concern, or retiring web logging in favor of mobile.
+- Decide whether to migrate web data from `entries` to the mobile tables.
+- App Tests CI runs only on pull requests; direct pushes to `main` skip it.
+
+Done: local run and deployment notes are in `CLAUDE.md` and `mobile/README.md`; Edge Function source is versioned in `supabase/functions/` and deployed by GitHub Actions.
 
 ## Needs Confirmation
 
@@ -425,5 +437,5 @@ The existing app remains useful as a prototype and infrastructure layer, but it 
 
 - Defensible moat: behavior change, adherence, and longitudinal sleep guidance, not biometric tracking alone.
 - MVP discipline: validate the nightly protocol manually before building complex automation.
-- Current top-level order: Tonight / Progress / Coach, 30-second check-in, one-behavior sleep plan, Oura-in-the-background context, mobile polish, smoke tests, beta users, then software automation.
+- Current top-level order: App Store launch, reliable 30-second check-in, one-behavior sleep plan, wearable data in the background, smoke tests, beta users, then deeper automation.
 - Preserve the core principle: minimal input, maximum clarity.
